@@ -35,6 +35,40 @@ folder, so after a fresh clone copy the two files back from your backup:
 If a file is missing, the script stops and says which one to copy in. The key ends up inside the
 built apps, so don't share them (APK, binaries).
 
+#### Connecting to your sync server
+
+Without a backup, write `keys/sync.env` with your server's address and key:
+
+```
+mkdir -p keys
+cat > keys/sync.env <<'EOF'
+PROJECTMANGA_SYNC_SERVER=https://<your server address>
+PROJECTMANGA_SYNC_KEY=<the key your server was set up with>
+EOF
+```
+
+- The address is the server's full address, with `https://` and the port if it has one, and no
+  trailing `/`.
+- The key must be exactly the one the server checks.
+- Build every device from the same file, or they won't sync with each other.
+- The phone must reach the address (for example Tailscale on the phone).
+- The address and key are built into the app: after changing the file, run `install.sh` or
+  `make-apk.sh` again.
+
+#### Creating the signing key
+
+Without a backup, create a new signing key (`keytool` comes with the JDK):
+
+```
+keytool -genkeypair -keystore keys/projectmanga-release.jks -alias projectmanga \
+        -keyalg RSA -keysize 4096 -validity 10000
+```
+
+- The alias must be `projectmanga`; `make-apk.sh` signs with it.
+- `make-apk.sh` asks for the password, or reads it from `KEYSTORE_PASSWORD`.
+- Back up the file and its password. Without them, a phone can't update the app; it can only
+  uninstall and reinstall it, which deletes the app's data on the phone.
+
 ### Linux
 
 1. Install the dependencies (all of them to build; Qt and OpenSSL also to run):
