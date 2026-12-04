@@ -35,7 +35,8 @@ QtObject {
     readonly property color readerLightText: "#1f2328"
 
     // ---- sizes ----
-    // A phone-width window (set by Main): views stack what sits side by side on the desktop.
+    // A phone-sized window, upright or on its side (set by Main): views stack what sits side by side
+    // on the desktop.
     property bool compact: false
     readonly property int radius:        10
     readonly property int radiusSmall:   6
@@ -45,6 +46,13 @@ QtObject {
     readonly property int controlHeight: 38
     readonly property int coverWidth:    160
     readonly property int coverHeight:   228   // manga covers are about 1 : 1.42
+
+    // A card in a compact grid: as many columns as fit (at least two, as on a phone held upright)
+    // share the width.
+    function compactCardWidth(width) {
+        const columns = Math.max(2, Math.floor(width / 220))
+        return Math.floor(width / columns) - 2 * gap
+    }
 
     // ---- text sizes ----
     readonly property int smallSize:   12

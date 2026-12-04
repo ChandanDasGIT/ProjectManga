@@ -7,10 +7,6 @@
 #include <QQmlApplicationEngine>
 #include <QStandardPaths>
 
-#ifdef Q_OS_ANDROID
-#include <QJniObject>
-#endif
-
 int main(int argc, char* argv[])
 {
 #ifdef Q_OS_ANDROID
@@ -18,13 +14,6 @@ int main(int argc, char* argv[])
     qputenv("QT_QUICK_CONTROLS_STYLE", "Fusion");
 #endif
     QGuiApplication app(argc, argv);
-#ifdef Q_OS_ANDROID
-    // Portrait only: the phone layout is made for it.
-    QNativeInterface::QAndroidApplication::runOnAndroidMainThread([] {
-        QJniObject activity = QNativeInterface::QAndroidApplication::context();
-        activity.callMethod<void>("setRequestedOrientation", "(I)V", jint(1));   // SCREEN_ORIENTATION_PORTRAIT
-    });
-#endif
     QCoreApplication::setOrganizationName("ProjectManga");
     QCoreApplication::setApplicationName("ProjectManga");
     QCoreApplication::setApplicationVersion(PROJECTMANGA_VERSION);

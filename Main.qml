@@ -48,7 +48,7 @@ Window {
         discoverView.closeSearch()
     }
 
-    Binding { target: Theme; property: "compact"; value: window.width < 600 }
+    Binding { target: Theme; property: "compact"; value: window.width < 600 || window.height < 500 }
 
     // Android's Back: one step back, as the page's own Back button does; on the first page it
     // closes the app as usual.

@@ -10,6 +10,8 @@ import QtQuick.Layouts
 // hides the bars; the mouse at the top edge brings the reader's bar back for a moment.
 Item {
     id: root
+    // Narrower than a phone held sideways: the controls take more than one row.
+    readonly property bool stacked: width < 600
     required property string sourceId
     required property string mangaId
     required property string chapterId
@@ -333,7 +335,7 @@ Item {
         id: bar
         objectName: "readerBar"
         width: parent.width
-        height: Theme.compact ? compactRows.implicitHeight + 16 : 52
+        height: root.stacked ? compactRows.implicitHeight + 16 : 52
         z: 10
         y: !root.fullScreen || root.barShown ? 0 : -height - 1
         color: Theme.barBg
@@ -341,7 +343,7 @@ Item {
 
         HoverHandler { id: barHover }
 
-        // The controls sit in one row; a compact window stacks them in three.
+        // The controls sit in one row; a narrow window stacks them in three.
         ThemedButton {
             id: backButton
             objectName: "readerBack"
@@ -451,7 +453,7 @@ Item {
             anchors.fill: parent
             anchors.leftMargin: Theme.margin
             anchors.rightMargin: Theme.margin
-            visible: !Theme.compact
+            visible: !root.stacked
             spacing: Theme.gap
 
             LayoutItemProxy { target: backButton }
@@ -472,7 +474,7 @@ Item {
             anchors.margins: 8
             anchors.leftMargin: Theme.margin
             anchors.rightMargin: Theme.margin
-            visible: Theme.compact
+            visible: root.stacked
             spacing: 8
 
             RowLayout {

@@ -134,8 +134,7 @@ Item {
 
             GridView {
                 id: grid
-                // Compact: two columns that share the width.
-                readonly property int cardWidth: Theme.compact ? Math.floor(width / 2) - 2 * Theme.gap : Theme.coverWidth
+                readonly property int cardWidth: Theme.compact ? Theme.compactCardWidth(width) : Theme.coverWidth
                 anchors.fill: parent
                 clip: true
                 visible: root.entries.length > 0

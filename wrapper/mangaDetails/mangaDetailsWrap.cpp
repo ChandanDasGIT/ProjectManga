@@ -44,6 +44,8 @@ void MangaDetailsWrap::open(const QString& sourceId, const QString& mangaId)
     m_seenBefore = e ? e->seenLatest : std::numeric_limits<double>::max();
     m_rows.clear();
     m_list->open(sourceId.toStdString(), mangaId.toStdString());
+    // Opened is seen, even when the site doesn't answer this time; the fresh list may add more.
+    if (e) AppCoreWrap::instance()->library().markSeen(sourceId.toStdString(), mangaId.toStdString());
 }
 
 void MangaDetailsWrap::reload()

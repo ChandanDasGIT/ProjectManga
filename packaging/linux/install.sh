@@ -11,7 +11,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 prefix="${PREFIX:-$HOME/.local}"
 id="io.github.chandandasgit.ProjectManga"
-build="$root/build-release"
+build="$root/build/release"
 
 echo "Building ProjectManga (Release) in $build ..."
 cmake -S "$root" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release > /dev/null

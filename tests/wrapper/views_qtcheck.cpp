@@ -332,6 +332,26 @@ TEST(qtdetails, shows_chapters_and_new_ones)
     CHECK(details.continueLabel() == "Start reading");
 }
 
+TEST(qtdetails, opening_clears_the_badge_even_when_the_site_fails)
+{
+    Setup s;
+    CHECK(s.addMoon());
+    sources::Chapter three;
+    three.id = s.web.url("/moon/chapter-3/").toStdString();
+    three.number = "3";
+    three.numberValue = 3;
+    std::vector<sources::Chapter> list(1, three);
+    s.core.library().applyChapters("web", s.web.url("/moon/").toStdString(), list, s.core.scheduler().nowMs());
+    CHECK_EQ(s.core.newChapterCount(), 1);
+    s.web.pages.erase("/moon/");
+
+    MangaDetailsWrap details;
+    details.open("web", s.web.url("/moon/"));
+    CHECK(waitUntil([&] { return !details.loading(); }));
+    CHECK(!details.errorText().isEmpty());
+    CHECK_EQ(s.core.newChapterCount(), 0);
+}
+
 TEST(qtreader, reads_marks_and_moves_on)
 {
     Setup s;

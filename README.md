@@ -15,6 +15,73 @@ C++ backend.
 - Optional **sync** of the library and reading places with your own server, or directly between
   devices on the same Wi-Fi
 
+## Install
+
+| Platform | How |
+| --- | --- |
+| Linux | Install the dependencies, then run `packaging/linux/install.sh` (steps below) |
+| Android | Build the APK with `packaging/android/make-apk.sh` (see [Android](#android)), then open it on the phone |
+
+### Linux, step by step
+
+1. Install the dependencies for your distribution (all of them are needed to build; Qt and OpenSSL
+   also to run):
+
+   - **Fedora**
+
+     ```sh
+     sudo dnf install git gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel \
+                      qt6-qtshadertools-devel qt6-qtimageformats
+     ```
+
+   - **Arch Linux**
+
+     ```sh
+     sudo pacman -S --needed git base-devel cmake ninja qt6-base qt6-declarative qt6-shadertools \
+                             qt6-imageformats
+     ```
+
+   - **Ubuntu, Debian**: their own Qt is too old; follow [Ubuntu](#ubuntu) or [Debian](#debian)
+     below (Qt from the Qt Online Installer, then the `apt install` line and
+     `export CMAKE_PREFIX_PATH=...`, in the same terminal you install from).
+
+2. Get the code:
+
+   ```sh
+   git clone https://github.com/ChandanDasGIT/ProjectManga.git
+   cd ProjectManga
+   ```
+
+3. Only for sync: give your server and key once (see [Sync](#sync-optional)):
+
+   ```sh
+   cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release \
+         -DPROJECTMANGA_SYNC_SERVER=https://<your server> -DPROJECTMANGA_SYNC_KEY=<your key>
+   ```
+
+4. Build and install (no root needed):
+
+   ```sh
+   packaging/linux/install.sh
+   ```
+
+   It builds in `build/release/` and installs:
+
+   - `~/.local/bin/projectmanga`: the app
+   - `~/.local/share/applications/io.github.chandandasgit.ProjectManga.desktop`: its launcher entry
+   - `~/.local/share/icons/hicolor/scalable/apps/io.github.chandandasgit.ProjectManga.svg`: its icon
+
+   `PREFIX=/some/folder packaging/linux/install.sh` installs under that folder instead of `~/.local`.
+
+5. Start **ProjectManga** from your app launcher, or run `~/.local/bin/projectmanga`.
+
+To update, run `git pull` and `packaging/linux/install.sh` again (it keeps the sync values in
+`build/release/`). `packaging/linux/uninstall.sh` removes the app, its launcher entry and its icon.
+Your library and settings stay in `~/.local/share/ProjectManga` either way.
+
+With Qt from the Qt Online Installer (Ubuntu, Debian), the installed app uses that Qt folder:
+keep it where it is.
+
 ## Sync (optional)
 
 Sync needs a ProjectManga sync server (a separate program you host yourself) and its secret key.
@@ -85,27 +152,27 @@ export CMAKE_PREFIX_PATH=$HOME/Qt/6.11.2/gcc_64
 ### Linux
 
 ```sh
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+cmake -S . -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DPROJECTMANGA_SYNC_SERVER=https://<your server> -DPROJECTMANGA_SYNC_KEY=<your key>
-cmake --build build --target appProjectManga
-./build/appProjectManga
+cmake --build build/desktop --target appProjectManga
+./build/desktop/appProjectManga
 ```
 
 (Leave out the two sync values for no sync. In fish, leave out the `\` line breaks and write the
 values without `<` `>`.)
 
 To install it for your user, with a launcher entry and icon (no root needed), configure
-`build-release/` once with your sync values, then run the install script:
+`build/release/` once with your sync values, then run the install script:
 
 ```sh
-cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release \
+cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DPROJECTMANGA_SYNC_SERVER=https://<your server> -DPROJECTMANGA_SYNC_KEY=<your key>
 packaging/linux/install.sh
 ```
 
 It installs `~/.local/bin/projectmanga`; `packaging/linux/uninstall.sh` removes it again. Your
 library stays in `~/.local/share/ProjectManga`. Later installs reuse the values in
-`build-release/`.
+`build/release/`.
 
 ### Android
 
@@ -129,13 +196,14 @@ are already in `third_party/openssl/arm64-v8a`.
    packaging/android/make-apk.sh
    ```
 
-   It asks for the keystore's password and writes `build-android/ProjectManga-<version>-arm64.apk`.
+   It builds in `build/android/`, asks for the keystore's password and writes the signed
+   `ProjectManga-<version>-arm64.apk` into the project folder.
    Where the keystore, Qt and the Android tools are is set with `KEYSTORE`, `QT_ANDROID_ARM64`,
    `QT_HOST_PATH`, `ANDROID_SDK_ROOT` and `ANDROID_NDK_ROOT` (see the top of the script for the
    defaults).
 
 3. Install it: with the phone connected over USB (USB debugging on),
-   `adb install -r build-android/ProjectManga-*-arm64.apk`; or copy the APK to the phone, open it
+   `adb install -r ProjectManga-*-arm64.apk`; or copy the APK to the phone, open it
    and allow installing from that app.
 
 The library lives in the app's private storage. For server sync, the phone must reach your server
@@ -163,9 +231,9 @@ the Qt Online Installer offers it under Developer and Designer Tools. The librar
 ## Tests
 
 ```sh
-cmake --build build --target backendtests wrappertests
-./build/backendtests            # every backend test; ./build/backendtests library runs one group
-./build/wrappertests             # the Qt wrappers against a local test server
+cmake --build build/desktop --target backendtests wrappertests
+./build/desktop/backendtests     # every backend test; ./build/desktop/backendtests library runs one group
+./build/desktop/wrappertests     # the Qt wrappers against a local test server
 ```
 
 The tests need no internet and use throwaway folders.

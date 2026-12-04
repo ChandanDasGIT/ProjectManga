@@ -7,6 +7,8 @@ import QtQuick.Layouts
 // is kept, and reaching the end marks the chapter read.
 Item {
     id: root
+    // Narrower than a phone held sideways: the controls take more than one row.
+    readonly property bool stacked: width < 600
     required property string sourceId
     required property string mangaId
     required property string chapterId
@@ -87,10 +89,10 @@ Item {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: Theme.compact ? compactRows.implicitHeight + 16 : 52
+            Layout.preferredHeight: root.stacked ? compactRows.implicitHeight + 16 : 52
             color: Theme.barBg
 
-            // The controls sit in one row; a compact window puts Previous and Next in a second one.
+            // The controls sit in one row; a narrow window puts Previous and Next in a second one.
 
             ThemedButton {
                 id: backButton
@@ -142,7 +144,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: Theme.margin
                 anchors.rightMargin: Theme.margin
-                visible: !Theme.compact
+                visible: !root.stacked
                 spacing: Theme.gap
 
                 LayoutItemProxy { target: backButton }
@@ -159,7 +161,7 @@ Item {
                 anchors.margins: 8
                 anchors.leftMargin: Theme.margin
                 anchors.rightMargin: Theme.margin
-                visible: Theme.compact
+                visible: root.stacked
                 spacing: 8
 
                 RowLayout {

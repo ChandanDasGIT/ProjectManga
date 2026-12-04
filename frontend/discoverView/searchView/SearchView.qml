@@ -40,8 +40,7 @@ Item {
                 anchors.fill: parent
                 clip: true
                 visible: root.results.length > 0
-                // Compact: two columns that share the width.
-                readonly property int cardWidth: Theme.compact ? Math.floor(width / 2) - 2 * Theme.gap : Theme.coverWidth
+                readonly property int cardWidth: Theme.compact ? Theme.compactCardWidth(width) : Theme.coverWidth
                 cellWidth: cardWidth + 2 * Theme.gap
                 cellHeight: Math.round(cardWidth * Theme.coverHeight / Theme.coverWidth) + 58 + 2 * Theme.gap
                 model: wrap.resultModel
