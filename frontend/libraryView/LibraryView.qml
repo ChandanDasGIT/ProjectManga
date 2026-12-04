@@ -10,7 +10,6 @@ Item {
     readonly property var entries: wrap.entries
     signal searchRequested()
     signal mangaOpened(string sourceId, string mangaId)
-    signal resumeRequested(string sourceId, string mangaId)
 
     LibraryViewWrap {
         id: wrap
@@ -152,11 +151,8 @@ Item {
                     sourceName: modelData.sourceName
                     unreadCount: modelData.unreadCount
                     nextEstimate: modelData.nextEstimate
-                    started: modelData.started
                     progress: modelData.progress
-                    onClicked: modelData.started ? root.resumeRequested(modelData.sourceId, modelData.mangaId)
-                                                 : root.mangaOpened(modelData.sourceId, modelData.mangaId)
-                    onDetailsClicked: root.mangaOpened(modelData.sourceId, modelData.mangaId)
+                    onClicked: root.mangaOpened(modelData.sourceId, modelData.mangaId)
                     onRemoveRequested: removeDialog.ask(modelData.sourceId, modelData.mangaId, modelData.title)
                 }
             }

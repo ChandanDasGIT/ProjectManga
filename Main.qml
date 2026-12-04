@@ -33,10 +33,6 @@ Window {
     function openManga(sourceId, mangaId) {
         pages.push(detailsPage, { sourceId: sourceId, mangaId: mangaId })
     }
-    // A book already started: straight to where reading stopped (Back returns to the library).
-    function resumeManga(sourceId, mangaId) {
-        pages.push(detailsPage, { sourceId: sourceId, mangaId: mangaId, resume: true })
-    }
     function openSearch() {
         currentTab = 1
         pages.pop(null)
@@ -244,7 +240,6 @@ Window {
                     objectName: "libraryView"
                     onSearchRequested: window.openSearch()
                     onMangaOpened: (sourceId, mangaId) => window.openManga(sourceId, mangaId)
-                    onResumeRequested: (sourceId, mangaId) => window.resumeManga(sourceId, mangaId)
                 }
                 DiscoverView {
                     id: discoverView
@@ -274,8 +269,7 @@ Window {
                     chapterId: chapterId,
                     mangaTitle: details.title
                 }
-                if (details.resume) pages.replace(details, reader, properties, StackView.Immediate)
-                else pages.push(reader, properties)
+                pages.push(reader, properties)
             }
         }
     }

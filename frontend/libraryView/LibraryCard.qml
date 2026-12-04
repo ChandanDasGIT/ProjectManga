@@ -2,9 +2,8 @@ import QtQuick
 
 // One library entry: cover with a "new chapters" badge, title, where it comes from and, when one
 // can be estimated, when the next chapter is likely. A book already started shows how far through it
-// the reader is as a bar under the cover, opens where reading stopped, and has a "Details" button
-// for the details page. The ✕ in the cover's corner (or right-click, or a long press on a touch
-// screen) asks to remove it.
+// the reader is as a bar under the cover. The ✕ in the cover's corner (or right-click, or a long
+// press on a touch screen) asks to remove it.
 Item {
     id: root
     property string title: ""
@@ -12,10 +11,8 @@ Item {
     property string sourceName: ""
     property int unreadCount: 0
     property string nextEstimate: ""
-    property bool started: false
     property real progress: -1          // 0 .. 1 through the book; -1: no bar
     signal clicked()
-    signal detailsClicked()
     signal removeRequested()
 
     // The cover keeps the covers' shape when a narrow window makes the card narrower.
@@ -27,10 +24,8 @@ Item {
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler {
         onTapped: point => {
-            const p = detailsButton.mapFromItem(root, point.position)
             const x = removeButton.mapFromItem(root, point.position)
             if (removeButton.contains(x)) root.removeRequested()
-            else if (detailsButton.visible && detailsButton.contains(p)) root.detailsClicked()
             else root.clicked()
         }
         onLongPressed: root.removeRequested()
@@ -97,31 +92,6 @@ Item {
                     color: Theme.text
                     antialiasing: true
                 }
-            }
-        }
-
-        Rectangle {
-            id: detailsButton
-            objectName: "cardDetails"
-            anchors.left: parent.left
-            anchors.bottom: parent.bottom
-            anchors.margins: 8
-            visible: root.started
-            width: detailsText.implicitWidth + 16
-            height: 24
-            radius: Theme.radiusSmall
-            color: detailsHover.hovered ? Theme.cardHover : Theme.cardBg
-            border.width: 1
-            border.color: Theme.edge
-
-            HoverHandler { id: detailsHover; cursorShape: Qt.PointingHandCursor }
-
-            Text {
-                id: detailsText
-                anchors.centerIn: parent
-                text: "Details"
-                color: Theme.text
-                font.pixelSize: Theme.smallSize
             }
         }
     }

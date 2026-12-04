@@ -17,15 +17,27 @@ C++ backend.
 
 ## Install
 
-| Platform | How |
-| --- | --- |
-| Linux | Install the dependencies, then run `packaging/linux/install.sh` (steps below) |
-| Android | Build the APK with `packaging/android/make-apk.sh` (see [Android](#android)), then open it on the phone |
+### Your keys
 
-### Linux, step by step
+Both install scripts read your keys from `keys/` in the project folder. Git never stores that
+folder, so after a fresh clone copy the two files back from your backup:
 
-1. Install the dependencies for your distribution (all of them are needed to build; Qt and OpenSSL
-   also to run):
+- `keys/sync.env`: the sync server and its key, two lines:
+
+  ```
+  PROJECTMANGA_SYNC_SERVER=https://<your server>
+  PROJECTMANGA_SYNC_KEY=<your key>
+  ```
+
+- `keys/projectmanga-release.jks`: the Android signing key (only the APK needs it). Android only
+  updates the app with an APK signed by this same key.
+
+If a file is missing, the script stops and says which one to copy in. The key ends up inside the
+built apps, so don't share them (APK, binaries).
+
+### Linux
+
+1. Install the dependencies (all of them to build; Qt and OpenSSL also to run):
 
    - **Fedora**
 
@@ -43,55 +55,48 @@ C++ backend.
 
    - **Ubuntu, Debian**: their own Qt is too old; follow [Ubuntu](#ubuntu) or [Debian](#debian)
      below (Qt from the Qt Online Installer, then the `apt install` line and
-     `export CMAKE_PREFIX_PATH=...`, in the same terminal you install from).
+     `export CMAKE_PREFIX_PATH=...` in the same terminal you install from). The installed app then
+     uses that Qt folder: keep it where it is.
 
-2. Get the code:
+2. Get the code and put your keys in:
 
    ```sh
    git clone https://github.com/ChandanDasGIT/ProjectManga.git
    cd ProjectManga
+   mkdir -p keys    # then copy sync.env from your backup into it
    ```
 
-3. Only for sync: give your server and key once (see [Sync](#sync-optional)):
-
-   ```sh
-   cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release \
-         -DPROJECTMANGA_SYNC_SERVER=https://<your server> -DPROJECTMANGA_SYNC_KEY=<your key>
-   ```
-
-4. Build and install (no root needed):
+3. Build and install (no root needed):
 
    ```sh
    packaging/linux/install.sh
    ```
 
-   It builds in `build/release/` and installs:
+   It builds in `build/release/` and installs `~/.local/bin/projectmanga`, its launcher entry and
+   its icon. Start **ProjectManga** from your app launcher.
 
-   - `~/.local/bin/projectmanga`: the app
-   - `~/.local/share/applications/io.github.chandandasgit.ProjectManga.desktop`: its launcher entry
-   - `~/.local/share/icons/hicolor/scalable/apps/io.github.chandandasgit.ProjectManga.svg`: its icon
+To update: `git pull`, then `packaging/linux/install.sh` again. `packaging/linux/uninstall.sh`
+removes the app, its launcher entry and its icon. The library and settings stay in
+`~/.local/share/ProjectManga` either way.
 
-   `PREFIX=/some/folder packaging/linux/install.sh` installs under that folder instead of `~/.local`.
+### Android
 
-5. Start **ProjectManga** from your app launcher, or run `~/.local/bin/projectmanga`.
+1. Once: the tools in [Android build requirements](#android-build-requirements).
+2. Put both key files in `keys/` (see [Your keys](#your-keys)).
+3. Build and sign the APK:
 
-To update, run `git pull` and `packaging/linux/install.sh` again (it keeps the sync values in
-`build/release/`). `packaging/linux/uninstall.sh` removes the app, its launcher entry and its icon.
-Your library and settings stay in `~/.local/share/ProjectManga` either way.
+   ```sh
+   packaging/android/make-apk.sh
+   ```
 
-With Qt from the Qt Online Installer (Ubuntu, Debian), the installed app uses that Qt folder:
-keep it where it is.
+   It builds in `build/android/`, asks for the signing key's password and writes the signed
+   `ProjectManga-<version>-arm64.apk` into the project folder.
 
-## Sync (optional)
+4. Install it: with the phone connected over USB (USB debugging on),
+   `adb install -r ProjectManga-*-arm64.apk`; or copy the APK to the phone, open it and allow
+   installing from that app. Installing over the app keeps its library.
 
-Sync needs a ProjectManga sync server (a separate program you host yourself) and its secret key.
-Give both when configuring; without them the app works on its own and sync stays off.
-
-- `PROJECTMANGA_SYNC_SERVER`: the server's address, `https://host`
-- `PROJECTMANGA_SYNC_KEY`: the server's secret key
-
-Both are built into the app, never into the source. Don't share your builds (APK, binaries): the
-key is inside them. Use the same values for every device you want to keep in step.
+The phone must reach the sync server (for example Tailscale on the phone).
 
 ## Build requirements
 
@@ -147,67 +152,29 @@ sudo apt install build-essential cmake ninja-build libgl1-mesa-dev libxkbcommon-
 export CMAKE_PREFIX_PATH=$HOME/Qt/6.11.2/gcc_64
 ```
 
-## Building and installing
+## Building by hand
 
 ### Linux
 
+A build for working on the app, next to the installed one:
+
 ```sh
-cmake -S . -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release \
-      -DPROJECTMANGA_SYNC_SERVER=https://<your server> -DPROJECTMANGA_SYNC_KEY=<your key>
+cmake -S . -B build/desktop -G Ninja
 cmake --build build/desktop --target appProjectManga
 ./build/desktop/appProjectManga
 ```
 
-(Leave out the two sync values for no sync. In fish, leave out the `\` line breaks and write the
-values without `<` `>`.)
+Sync stays off in it unless you add the two values from `keys/sync.env` to the first line, as
+`-DPROJECTMANGA_SYNC_SERVER=...` and `-DPROJECTMANGA_SYNC_KEY=...`.
 
-To install it for your user, with a launcher entry and icon (no root needed), configure
-`build/release/` once with your sync values, then run the install script:
+### Android build requirements
 
-```sh
-cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release \
-      -DPROJECTMANGA_SYNC_SERVER=https://<your server> -DPROJECTMANGA_SYNC_KEY=<your key>
-packaging/linux/install.sh
-```
-
-It installs `~/.local/bin/projectmanga`; `packaging/linux/uninstall.sh` removes it again. Your
-library stays in `~/.local/share/ProjectManga`. Later installs reuse the values in
-`build/release/`.
-
-### Android
-
-Requirements: Qt 6.10+ for *Android arm64-v8a* and *Desktop* from the Qt Online Installer (with
-*Qt Shader Tools* and *Qt Image Formats*); the Android SDK (platform 36, build-tools 36) and NDK
-(27) from Android Studio's SDK Manager; a JDK (17 or newer). The OpenSSL libraries the APK needs
-are already in `third_party/openssl/arm64-v8a`.
-
-1. Make your signing key once, and keep it and its password: Android only updates the app with an
-   APK signed by the same key.
-
-   ```sh
-   keytool -genkeypair -keystore ~/ThisPC/AndroidDev/keys/projectmanga-release.jks \
-           -alias projectmanga -keyalg RSA -keysize 4096 -validity 36500
-   ```
-
-2. Build and sign the APK:
-
-   ```sh
-   PROJECTMANGA_SYNC_SERVER=https://<your server> PROJECTMANGA_SYNC_KEY=<your key> \
-   packaging/android/make-apk.sh
-   ```
-
-   It builds in `build/android/`, asks for the keystore's password and writes the signed
-   `ProjectManga-<version>-arm64.apk` into the project folder.
-   Where the keystore, Qt and the Android tools are is set with `KEYSTORE`, `QT_ANDROID_ARM64`,
-   `QT_HOST_PATH`, `ANDROID_SDK_ROOT` and `ANDROID_NDK_ROOT` (see the top of the script for the
-   defaults).
-
-3. Install it: with the phone connected over USB (USB debugging on),
-   `adb install -r ProjectManga-*-arm64.apk`; or copy the APK to the phone, open it
-   and allow installing from that app.
-
-The library lives in the app's private storage. For server sync, the phone must reach your server
-(for example Tailscale on the phone).
+Qt 6.10+ for *Android arm64-v8a* and *Desktop* from the Qt Online Installer (with *Qt Shader Tools*
+and *Qt Image Formats*); the Android SDK (platform 36, build-tools 36) and NDK (27) from Android
+Studio's SDK Manager; a JDK (17 or newer). The OpenSSL libraries the APK needs are already in
+`third_party/openssl/arm64-v8a`. Where Qt and the Android tools are is set with
+`QT_ANDROID_ARM64`, `QT_HOST_PATH`, `ANDROID_SDK_ROOT` and `ANDROID_NDK_ROOT` (see the top of
+`packaging/android/make-apk.sh` for the defaults).
 
 ### Windows
 

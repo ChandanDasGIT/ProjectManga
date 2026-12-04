@@ -10,23 +10,12 @@ Item {
     required property string sourceId
     required property string mangaId
     readonly property string title: wrap.title
-    // Opened to resume reading: once the chapters are in, the chapter to continue opens by itself,
-    // and the page stays covered until then (or until it turns out there is none, or an error).
-    property bool resume: false
-    property bool resumeStarted: false
-    readonly property bool resuming: resume && !resumeStarted && wrap.chapters.length === 0 && wrap.errorText.length === 0
     signal backRequested()
     signal chapterOpened(string chapterId)
 
     MangaDetailsWrap {
         id: wrap
         Component.onCompleted: open(root.sourceId, root.mangaId)
-        onContinueChapterIdChanged: {
-            if (!root.resume || root.resumeStarted || wrap.continueChapterId.length === 0) return
-            root.resumeStarted = true
-            // After the wrapper has handed the chapter list on to the reader.
-            Qt.callLater(() => root.chapterOpened(wrap.continueChapterId))
-        }
     }
 
     // Shared by both layouts: the wide one (info column beside the chapters) and the compact one
@@ -291,23 +280,6 @@ Item {
                     sourceComponent: noChapters
                 }
             }
-        }
-    }
-
-    Rectangle {
-        objectName: "resumeCover"
-        anchors.fill: parent
-        visible: root.resuming
-        color: Theme.windowBg
-
-        HoverHandler {}
-        TapHandler {}
-
-        Text {
-            anchors.centerIn: parent
-            text: "Opening where you left off…"
-            color: Theme.textMuted
-            font.pixelSize: Theme.bodySize
         }
     }
 }

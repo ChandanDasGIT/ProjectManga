@@ -4,7 +4,8 @@
 #   ~/.local/share/icons/hicolor/scalable/apps/<app id>.svg            its icon
 #   ~/.local/share/applications/<app id>.desktop                       its launcher entry
 # PREFIX=/some/folder packaging/linux/install.sh installs under that folder instead of ~/.local.
-# The app needs Qt 6 and OpenSSL (for HTTPS) from the system at run time.
+# The sync server and key come from keys/sync.env in the project folder (copy it there from your
+# backup). The app needs Qt 6 and OpenSSL (for HTTPS) from the system at run time.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,8 +14,17 @@ prefix="${PREFIX:-$HOME/.local}"
 id="io.github.chandandasgit.ProjectManga"
 build="$root/build/release"
 
+sync="$root/keys/sync.env"
+if [ ! -f "$sync" ]; then
+    echo "No keys/sync.env: copy it from your backup into $root/keys/" >&2
+    exit 1
+fi
+server="$(sed -n 's/^PROJECTMANGA_SYNC_SERVER=//p' "$sync")"
+key="$(sed -n 's/^PROJECTMANGA_SYNC_KEY=//p' "$sync")"
+
 echo "Building ProjectManga (Release) in $build ..."
-cmake -S "$root" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release > /dev/null
+cmake -S "$root" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+      "-DPROJECTMANGA_SYNC_SERVER=$server" "-DPROJECTMANGA_SYNC_KEY=$key" > /dev/null
 cmake --build "$build" --target appProjectManga
 
 echo "Installing under $prefix ..."

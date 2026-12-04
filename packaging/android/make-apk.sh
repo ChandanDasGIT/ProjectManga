@@ -1,16 +1,11 @@
 #!/usr/bin/env bash
 # Builds the Android app for arm64 phones and signs it with your release key:
 #   ProjectManga-<version>-arm64.apk in the project folder (it builds in build/android)
-# For sync, the first build needs the server and its key from the environment (the same values as
-# the desktop build):
-#   PROJECTMANGA_SYNC_SERVER=https://host PROJECTMANGA_SYNC_KEY=<key> packaging/android/make-apk.sh
-# Later builds reuse what build/android already has.
-#
-# Signing uses your keystore (KEYSTORE, default ~/ThisPC/AndroidDev/keys/projectmanga-release.jks;
-# key alias KEY_ALIAS, default projectmanga). apksigner asks for its password (or set
-# KEYSTORE_PASSWORD). Make the keystore once with
-#   keytool -genkeypair -keystore <keystore> -alias projectmanga -keyalg RSA -keysize 4096 -validity 36500
-# and keep it and its password safe: Android only updates the app with an APK signed by the same key.
+# It needs two files in keys/ in the project folder (copy them there from your backup):
+#   keys/sync.env                    the sync server and key
+#   keys/projectmanga-release.jks    the signing key (alias projectmanga); apksigner asks for its
+#                                    password (or set KEYSTORE_PASSWORD)
+# Android only updates the app with an APK signed by the same key.
 #
 # Where Qt and Android's tools are: QT_ANDROID_ARM64, QT_HOST_PATH, ANDROID_SDK_ROOT, ANDROID_NDK_ROOT
 # (defaults: ~/Qt/6.11.2/android_arm64_v8a, ~/Qt/6.11.2/gcc_64, ~/Android/Sdk and its newest NDK).
@@ -24,17 +19,21 @@ host="${QT_HOST_PATH:-$HOME/Qt/6.11.2/gcc_64}"
 sdk="${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}"
 ndk="${ANDROID_NDK_ROOT:-$(ls -d "$sdk"/ndk/* | sort -V | tail -1)}"
 tools="$(ls -d "$sdk"/build-tools/* | sort -V | tail -1)"
-keystore="${KEYSTORE:-$HOME/ThisPC/AndroidDev/keys/projectmanga-release.jks}"
-alias="${KEY_ALIAS:-projectmanga}"
+keystore="$root/keys/projectmanga-release.jks"
+alias="projectmanga"
+sync="$root/keys/sync.env"
 
-if [ ! -f "$keystore" ]; then
-    echo "No keystore at $keystore: make one first (see the top of this script)." >&2
-    exit 1
-fi
+for needed in "$sync" "$keystore"; do
+    if [ ! -f "$needed" ]; then
+        echo "No keys/$(basename "$needed"): copy it from your backup into $root/keys/" >&2
+        exit 1
+    fi
+done
+server="$(sed -n 's/^PROJECTMANGA_SYNC_SERVER=//p' "$sync")"
+key="$(sed -n 's/^PROJECTMANGA_SYNC_KEY=//p' "$sync")"
 
-options=(-DCMAKE_BUILD_TYPE=Release "-DANDROID_SDK_ROOT=$sdk" "-DANDROID_NDK_ROOT=$ndk" "-DQT_HOST_PATH=$host")
-[ -n "${PROJECTMANGA_SYNC_SERVER:-}" ] && options+=("-DPROJECTMANGA_SYNC_SERVER=$PROJECTMANGA_SYNC_SERVER")
-[ -n "${PROJECTMANGA_SYNC_KEY:-}" ] && options+=("-DPROJECTMANGA_SYNC_KEY=$PROJECTMANGA_SYNC_KEY")
+options=(-DCMAKE_BUILD_TYPE=Release "-DANDROID_SDK_ROOT=$sdk" "-DANDROID_NDK_ROOT=$ndk" "-DQT_HOST_PATH=$host"
+         "-DPROJECTMANGA_SYNC_SERVER=$server" "-DPROJECTMANGA_SYNC_KEY=$key")
 
 echo "Building the APK in $build ..."
 "$qt/bin/qt-cmake" -S "$root" -B "$build" -G Ninja "${options[@]}" > /dev/null
